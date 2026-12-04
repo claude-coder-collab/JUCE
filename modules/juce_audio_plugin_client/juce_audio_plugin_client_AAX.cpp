@@ -2425,13 +2425,19 @@ namespace AAXClasses
         check (desc.AddAudioBufferLength (JUCEAlgorithmIDs::bufferSize));
         check (desc.AddDataInPort (JUCEAlgorithmIDs::bypass, sizeof (int32_t)));
 
+        // AAX does not allow there to be any gaps in the fields of the algorithm context structure
+        // so just add a dummy field here for each MIDI node that isn't used
         if (supportsMidiInput (processor))
             check (desc.AddMIDINode (JUCEAlgorithmIDs::midiNodeIn, AAX_eMIDINodeType_LocalInput,
                                      JucePlugin_Name, 0xffff));
+        else
+            check (desc.AddPrivateData (JUCEAlgorithmIDs::midiNodeIn, sizeof (uintptr_t)));
 
         if (supportsMidiOutput (processor))
             check (desc.AddMIDINode (JUCEAlgorithmIDs::midiNodeOut, AAX_eMIDINodeType_LocalOutput,
                                      JucePlugin_Name " Out", 0xffff));
+        else
+            check (desc.AddPrivateData (JUCEAlgorithmIDs::midiNodeOut, sizeof (uintptr_t)));
 
         check (desc.AddPrivateData (JUCEAlgorithmIDs::pluginInstance, sizeof (PluginInstanceInfo)));
         check (desc.AddPrivateData (JUCEAlgorithmIDs::preparedFlag, sizeof (int32_t)));
